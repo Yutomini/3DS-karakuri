@@ -1,0 +1,28 @@
+name: Build 3DS
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure 3DS libraries (libctru / citro2d / citro3d)
+        run: dkp-pacman -S --needed --noconfirm 3ds-dev
+
+      - name: Build
+        run: make
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: karakuri_clock
+          path: |
+            karakuri_clock.3dsx
+            karakuri_clock.smdh
